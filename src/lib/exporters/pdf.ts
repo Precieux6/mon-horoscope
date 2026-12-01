@@ -67,7 +67,9 @@ export function buildPdf(model: DocModel): jsPDF {
 
   for (const section of model.sections) {
     ensure(20);
-    write(`${section.title} : ${section.score} %`, {
+    const heading =
+      section.score === undefined ? section.title : `${section.title} : ${section.score} %`;
+    write(heading, {
       size: 11.5, style: 'bold', color: PURPLE, lineHeight: 6, gapAfter: 1,
     });
     write(section.text, { size: 10, lineHeight: 5, gapAfter: 5 });
