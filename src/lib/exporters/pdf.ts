@@ -7,8 +7,10 @@ const PAGE_W = 210;
 const PAGE_H = 297;
 const MARGIN = 18;
 const CONTENT_W = PAGE_W - MARGIN * 2;
-const BODY_BOTTOM = PAGE_H - 28;
-const FOOTER_Y = PAGE_H - 18;
+const COLUMN_W = 100;
+const BODY_BOTTOM = PAGE_H - 30;
+const FOOTER_Y = PAGE_H - 24;
+const FOOTER_LINE = 3.5;
 
 type RGB = [number, number, number];
 const PURPLE: RGB = [88, 28, 135];
@@ -75,20 +77,32 @@ export function buildPdf(model: DocModel): jsPDF {
   write(model.conseilTitle, { size: 11.5, style: 'bold', color: PURPLE, lineHeight: 6, gapAfter: 1 });
   write(model.conseil, { size: 10, style: 'italic', lineHeight: 5 });
 
-  // Pied de page sur chaque page, numérotation incluse
+  // Pied de page : auteur à gauche, mention du développeur à droite, numérotation sous la mention
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
-    const lines = doc.splitTextToSize(toPdfSafe(model.footer.join('  |  ')), CONTENT_W) as string[];
-    let fy = FOOTER_Y;
-    for (const line of lines) {
-      doc.text(line, MARGIN, fy);
-      fy += 3.5;
+
+    let leftY = FOOTER_Y;
+    for (const line of model.footerLeft) {
+      const wrapped = doc.splitTextToSize(toPdfSafe(line), COLUMN_W) as string[];
+      for (const part of wrapped) {
+        doc.text(part, MARGIN, leftY, { align: 'left' });
+        leftY += FOOTER_LINE;
+      }
     }
-    doc.text(`Page ${i} / ${pages}`, PAGE_W - MARGIN, PAGE_H - 8, { align: 'right' });
+
+    let rightY = FOOTER_Y;
+    for (const line of model.footerRight) {
+      const wrapped = doc.splitTextToSize(toPdfSafe(line), COLUMN_W) as string[];
+      for (const part of wrapped) {
+        doc.text(part, PAGE_W - MARGIN, rightY, { align: 'right' });
+        rightY += FOOTER_LINE;
+      }
+    }
+    doc.text(`Page ${i} / ${pages}`, PAGE_W - MARGIN, rightY, { align: 'right' });
   }
 
   return doc;
