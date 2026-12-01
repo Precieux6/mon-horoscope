@@ -14,12 +14,15 @@ export function toAsciiSlug(input: string): string {
 /**
  * Adapte le texte aux polices PDF standard (WinAnsi).
  * Les guillemets « » et les accents français sont conservés.
+ * Les symboles courants du profil (′, →, –, —) sont convertis plutôt que remplacés par « ? ».
  */
 export function toPdfSafe(input: string): string {
   return input
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
+    .replace(/[’‘′]/g, "'")
+    .replace(/[“”″]/g, '"')
     .replace(/…/g, '...')
+    .replace(/[–—]/g, '-')
+    .replace(/→/g, '->')
     .replace(/œ/g, 'oe')
     .replace(/Œ/g, 'OE')
     .replace(/[^\x00-\xFF]/g, '?');
