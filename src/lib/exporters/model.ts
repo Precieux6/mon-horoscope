@@ -29,7 +29,10 @@ export interface DocModel {
   sections: DocSection[];
   conseilTitle: string;
   conseil: string;
-  footer: string[];
+  /** Pied de page, colonne gauche : auteur, mention légale, site */
+  footerLeft: string[];
+  /** Pied de page, colonne droite : crédit du développeur */
+  footerRight: string[];
   provisional: boolean;
   fileBase: string;
 }
@@ -62,12 +65,12 @@ export function buildDocumentModel(
     })),
     conseilTitle: isDaily ? 'Conseil du jour' : 'Conseil du mois',
     conseil: reading.conseil,
-    footer: [
+    footerLeft: [
       `Auteur : ${brand.authorName}`,
-      brand.developerCredit,
       brand.disclaimer,
       brand.siteUrl,
     ],
+    footerRight: [brand.developerCredit],
     provisional: reading.meta.degraded,
     fileBase: [
       toAsciiSlug(brand.projectName),
