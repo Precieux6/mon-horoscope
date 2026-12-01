@@ -1,12 +1,17 @@
 import {
   AlignmentType,
+  BorderStyle,
   Document,
-  HeadingLevel,
-  Packer,
-  PageNumber,
-  Paragraph,
-  TextRun,
   Footer,
+  HeadingLevel,
+  PageNumber,
+  Packer,
+  Paragraph,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
 } from 'docx';
 import type { DocModel } from './model';
 import { downloadBlob } from './download';
@@ -14,6 +19,65 @@ import { downloadBlob } from './download';
 const PURPLE = '581C87';
 const GREY = '64748B';
 const AMBER = 'B45309';
+
+const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+
+function footerParagraphs(lines: string[], align: (typeof AlignmentType)[keyof typeof AlignmentType]): Paragraph[] {
+  return lines.map(
+    (line) =>
+      new Paragraph({
+        alignment: align,
+        children: [new TextRun({ text: line, size: 16, color: GREY })],
+      }),
+  );
+}
+
+function buildFooter(model: DocModel): Footer {
+  const rightParagraphs = footerParagraphs(model.footerRight, AlignmentType.RIGHT);
+  rightParagraphs.push(
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      children: [
+        new TextRun({
+          children: ['Page ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES],
+          size: 16,
+          color: GREY,
+        }),
+      ],
+    }),
+  );
+
+  return new Footer({
+    children: [
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: {
+          top: noBorder,
+          bottom: noBorder,
+          left: noBorder,
+          right: noBorder,
+          insideHorizontal: noBorder,
+          insideVertical: noBorder,
+        },
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 60, type: WidthType.PERCENTAGE },
+                children: footerParagraphs(model.footerLeft, AlignmentType.LEFT),
+              }),
+              new TableCell({
+                width: { size: 40, type: WidthType.PERCENTAGE },
+                children: rightParagraphs,
+              }),
+            ],
+          }),
+        ],
+      }),
+      new Paragraph({ children: [] }),
+    ],
+  });
+}
 
 export async function buildDocx(model: DocModel): Promise<Blob> {
   const body: Paragraph[] = [];
@@ -70,14 +134,6 @@ export async function buildDocx(model: DocModel): Promise<Blob> {
     }),
   );
 
-  for (const line of model.footer) {
-    body.push(
-      new Paragraph({
-        children: [new TextRun({ text: line, size: 16, color: GREY })],
-      }),
-    );
-  }
-
   const doc = new Document({
     creator: model.author,
     title: model.title,
@@ -89,20 +145,7 @@ export async function buildDocx(model: DocModel): Promise<Blob> {
       {
         properties: {},
         footers: {
-          default: new Footer({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  new TextRun({
-                    children: ['Page ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES],
-                    size: 16,
-                    color: GREY,
-                  }),
-                ],
-              }),
-            ],
-          }),
+          default: buildFooter(model),
         },
         children: body,
       },
