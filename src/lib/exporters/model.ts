@@ -16,7 +16,8 @@ export interface ExportOptions {
 
 export interface DocSection {
   title: string;
-  score: number;
+  /** Présent pour les horoscopes (pourcentage affiché), absent pour les profils */
+  score?: number;
   text: string;
 }
 
