@@ -29,7 +29,7 @@ export interface DocModel {
   sections: DocSection[];
   conseilTitle: string;
   conseil: string;
-  /** Pied de page, colonne gauche : auteur, mention légale, site */
+  /** Pied de page, colonne gauche : auteur et site */
   footerLeft: string[];
   /** Pied de page, colonne droite : crédit du développeur */
   footerRight: string[];
@@ -67,7 +67,6 @@ export function buildDocumentModel(
     conseil: reading.conseil,
     footerLeft: [
       `Auteur : ${brand.authorName}`,
-      brand.disclaimer,
       brand.siteUrl,
     ],
     footerRight: [brand.developerCredit],
