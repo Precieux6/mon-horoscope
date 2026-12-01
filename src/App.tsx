@@ -4,6 +4,7 @@ import {
   Star, Award, Info, TrendingUp, ExternalLink, BookOpen, Clock, CheckCircle2,
 } from 'lucide-react';
 import CrossAnalysis from './components/CrossAnalysis';
+import ExportButtons from './components/ExportButtons';
 import { ZODIAC_SIGNS } from './data/zodiac';
 import {
   getDailyReading, getMonthlyReading, getProfile, getNameProfile, readiness,
@@ -410,6 +411,17 @@ export default function App() {
               {currentHoroscope?.headline && (
                 <p className="text-xs sm:text-sm text-purple-800 font-medium mt-1">{currentHoroscope.headline}</p>
               )}
+              {currentHoroscope && (
+                <div className="pt-2">
+                  <ExportButtons
+                    reading={currentHoroscope}
+                    kind="daily"
+                    sign={selectedSign}
+                    periodLabel={todayFormatted}
+                    periodKey={todayISO}
+                  />
+                </div>
+              )}
             </div>
 
             <SignPicker selected={selectedSign} onSelect={setSelectedSign} showDates />
@@ -442,6 +454,17 @@ export default function App() {
               </p>
               {currentMonthlyTrends?.headline && (
                 <p className="text-xs sm:text-sm text-purple-800 font-medium mt-1">{currentMonthlyTrends.headline}</p>
+              )}
+              {currentMonthlyTrends && (
+                <div className="pt-2">
+                  <ExportButtons
+                    reading={currentMonthlyTrends}
+                    kind="monthly"
+                    sign={selectedSign}
+                    periodLabel={monthFormatted}
+                    periodKey={yearMonthISO}
+                  />
+                </div>
               )}
             </div>
 
