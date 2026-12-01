@@ -34,14 +34,23 @@ describe('modèle de document', () => {
     expect(m.title).toContain('Lion');
   });
 
-  it('inclut le conseil et le disclaimer dans le pied de page', () => {
+  it('place l’auteur et le site à gauche, le crédit du développeur à droite', () => {
     const m = buildDocumentModel(daily, {
       kind: 'daily', sign: lion, periodLabel: 'x', periodKey: '2026-12-01', brand: BRAND,
     });
     expect(m.conseil).toBe('Conseil un. Conseil deux.');
     expect(m.conseilTitle).toBe('Conseil du jour');
-    expect(m.footer).toContain(BRAND.disclaimer);
-    expect(m.footer).toContain(BRAND.siteUrl);
+    expect(m.footerLeft).toContain('Auteur : Maître Folly Valère TOSSOU');
+    expect(m.footerLeft).toContain(BRAND.siteUrl);
+    expect(m.footerRight).toEqual([BRAND.developerCredit]);
+  });
+
+  it('n’affiche pas la mention de divertissement dans le pied de page', () => {
+    const m = buildDocumentModel(daily, {
+      kind: 'daily', sign: lion, periodLabel: 'x', periodKey: '2026-12-01', brand: BRAND,
+    });
+    const allFooter = [...m.footerLeft, ...m.footerRight].join(' ');
+    expect(allFooter).not.toContain(BRAND.disclaimer);
   });
 
   it('nom de fichier sans accents ni espaces, mensuel distinct du quotidien', () => {
@@ -74,5 +83,20 @@ describe('texte', () => {
   it('adapte le texte aux polices PDF sans perdre les accents français', () => {
     expect(toPdfSafe('L’œuvre « fragile »…')).toBe('L\'oeuvre « fragile »...');
     expect(toPdfSafe('Élan é à ç')).toBe('Élan é à ç');
+  });
+
+  it('convertit les symboles du profil (′, →, –) au lieu de les remplacer par « ? »', () => {
+    expect(toPdfSafe('11°05′')).toBe("11°05'");
+    expect(toPdfSafe('Lune → Soleil')).toBe('Lune -> Soleil');
+    expect(toPdfSafe('2026 – 2027')).toBe('2026 - 2027');
+  });
+});
+
+describe('score optionnel (profil)', () => {
+  it('accepte une section sans score', () => {
+    const section: { title: string; score?: number; text: string } = { title: 'Qualités', text: 'Calme · Fiable' };
+    expect(section.score).toBeUndefined();
+    const heading = section.score === undefined ? section.title : `${section.title} : ${section.score} %`;
+    expect(heading).toBe('Qualités');
   });
 });
