@@ -5,11 +5,15 @@ import {
 } from 'lucide-react';
 import CrossAnalysis from './components/CrossAnalysis';
 import ExportButtons from './components/ExportButtons';
+import DocumentExportButtons from './components/DocumentExportButtons';
 import { ZODIAC_SIGNS } from './data/zodiac';
+import { BRAND } from './config/brand';
 import {
   getDailyReading, getMonthlyReading, getProfile, getNameProfile, readiness,
   toLocalISODate, toYearMonth, type ProfileResult, type NameProfile,
 } from './lib/api';
+import type { DocModel } from './lib/exporters/model';
+import { buildProfileDocumentModel, buildNameProfileDocumentModel } from './lib/exporters/profileModel';
 import type { DailyReading, MonthlyReading, ZodiacSign } from './types';
 
 type Reading = DailyReading | MonthlyReading;
@@ -304,6 +308,7 @@ export default function App() {
   const [searchedProfile, setSearchedProfile] = useState<ProfileResult | null>(null);
   const [searchedNameProfile, setSearchedNameProfile] = useState<NameProfile | null>(null);
   const [profileError, setProfileError] = useState('');
+  const [profileMeta, setProfileMeta] = useState<{ name: string; birthISO?: string }>({ name: '' });
 
   const todayISO = useMemo(() => toLocalISODate(), []);
   const yearMonthISO = useMemo(() => toYearMonth(todayISO), [todayISO]);
@@ -324,6 +329,20 @@ export default function App() {
   const currentMonthlyTrends = useMemo<MonthlyReading | null>(() => {
     return readiness.monthly.ready ? getMonthlyReading(selectedSign.id, yearMonthISO) : null;
   }, [selectedSign, yearMonthISO]);
+
+  // Document du profil : recalculé à partir des résultats affichés, sans appel réseau.
+  const profileExportModel = useMemo<DocModel | null>(() => {
+    const opts = {
+      name: profileMeta.name,
+      birthISO: profileMeta.birthISO,
+      generatedLabel: todayFormatted,
+      generatedKey: todayISO,
+      brand: BRAND,
+    };
+    if (searchedProfile) return buildProfileDocumentModel(searchedProfile, opts);
+    if (searchedNameProfile) return buildNameProfileDocumentModel(searchedNameProfile, opts);
+    return null;
+  }, [searchedProfile, searchedNameProfile, profileMeta, todayFormatted, todayISO]);
 
   const handleProfileSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -348,6 +367,7 @@ export default function App() {
       setSearchedNameProfile(nameProfile);
       setSearchedProfile(null);
     }
+    setProfileMeta({ name: fullNameInput.trim(), birthISO: birthdateInput || undefined });
     setProfileError('');
   };
 
@@ -546,6 +566,12 @@ export default function App() {
 
             {searchedProfile && <ProfileView p={searchedProfile} />}
             {searchedNameProfile && <NameProfileView p={searchedNameProfile} />}
+
+            {profileExportModel && (
+              <div className="max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-md border border-slate-200 p-4 sm:p-6">
+                <DocumentExportButtons model={profileExportModel} />
+              </div>
+            )}
 
             <DeveloperFooter />
           </div>
